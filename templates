@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AwaazLab – Free AI Voice Generator Hindi & English</title>
+<style>
+:root{--bg:#F7F3F6;--card:#fff;--ink:#2A1F28;--muted:#776A74;--line:#E7DCE4;--acc:#6B2D5C}
+@media (prefers-color-scheme:dark){:root{--bg:#171216;--card:#221A20;--ink:#F2EAF0;--muted:#B3A3AE;--line:#3A2E37;--acc:#D27BC0}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,sans-serif}
+.w{max-width:560px;margin:0 auto;padding:20px 16px 40px}
+h1{color:var(--acc);margin:0}.s{color:var(--muted);margin:0 0 16px}
+.seg{display:flex;gap:6px;margin-bottom:12px}
+button{font:inherit;cursor:pointer}
+.seg button,.ch{flex:1;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:9px}
+.on{border-color:var(--acc)!important}
+.g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+textarea{width:100%;box-sizing:border-box;min-height:140px;font:inherit;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+#go{width:100%;margin-top:12px;padding:14px;border:0;border-radius:12px;background:var(--acc);color:#fff;font-weight:700;font-size:1.1rem}
+audio{width:100%;margin-top:14px}#dl{display:none;margin-top:8px;color:var(--acc);font-weight:700}
+#msg{color:var(--muted)}
+</style></head><body><div class="w">
+<h1>🎙️ AwaazLab</h1><p class="s">Natural AI awaaz, Hindi & English, MP3 download free.</p>
+<div class="seg" id="lang"><button data-l="hi" class="on">हिंदी</button><button data-l="en">English</button></div>
+<div class="g" id="chars"></div>
+<textarea id="t" maxlength="5000">नमस्ते! यह AwaazLab की आवाज़ है।</textarea>
+<label>Speed <input type="range" id="sp" min="-30" max="30" value="0"></label>
+<button id="go">🔊 Awaaz banao</button>
+<p id="msg"></p><audio id="a" controls hidden></audio><a id="dl" download>⬇ MP3 download karo</a>
+</div><script>
+const C=["Arjun","Rohan","Kabir","Priya","Ananya","Meera"],D=["Male, bhaari","Male, normal","Male, josh","Female, meethi","Female, chulbuli","Female, shaant"];
+let lang="hi",ch="Rohan";const $=i=>document.getElementById(i);
+function draw(){$('chars').innerHTML=C.map((c,i)=>`<button class="ch${c===ch?' on':''}" data-c="${c}"><b>${c}</b><br><small>${D[i]}</small></button>`).join('')}
+$('chars').onclick=e=>{const b=e.target.closest('button');if(b){ch=b.dataset.c;draw()}};
+$('lang').onclick=e=>{const b=e.target.closest('button');if(!b)return;lang=b.dataset.l;[...$('lang').children].forEach(x=>x.classList.toggle('on',x===b))};
+$('go').onclick=async()=>{
+ $('msg').textContent="Awaaz ban rahi hai…";$('go').disabled=true;
+ try{const r=await fetch('/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:$('t').value,lang,char:ch,speed:+$('sp').value})});
+  if(!r.ok){$('msg').textContent=(await r.json()).error;return}
+  const u=URL.createObjectURL(await r.blob());$('a').src=u;$('a').hidden=false;$('a').play();
+  $('dl').href=u;$('dl').download=ch+'.mp3';$('dl').style.display='block';$('msg').textContent="Taiyaar!";
+ }catch(e){$('msg').textContent="Server se connect nahi hua."}finally{$('go').disabled=false}};
+draw();
+</script></body></html>
