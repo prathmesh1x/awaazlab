@@ -56,8 +56,8 @@ def tts():
     rate = pct(rate, max(-50, min(50, int(d.get("speed", 0)))))
     try:
         mp3 = asyncio.run(make_mp3(text, voice, rate, pitch))
-    except Exception:
-        return jsonify(error="Awaaz nahi bani, thodi der baad try karo"), 502
+        except Exception as e:
+        return jsonify(error="Error: " + repr(e)[:200]), 502
     return send_file(mp3, mimetype="audio/mpeg", download_name=f"{char}.mp3")
 
 if __name__ == "__main__":
