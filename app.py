@@ -2,7 +2,7 @@ import asyncio, io
 import edge_tts
 from flask import Flask, render_template, request, send_file, jsonify
 
-app = Flask(__name__)
+app = Flask(__name__, template_folder=".")
 MAX_CHARS = 5000
 
 CHARS = {
